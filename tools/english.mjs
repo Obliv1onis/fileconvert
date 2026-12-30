@@ -44,7 +44,9 @@ export async function verifyEnglish({page,shot,button,click,visible,scratch,outp
   await dialog.getByText('FLAC',{exact:true}).waitFor()
   await click('Close')
   await click('Settings')
+  await dialog.waitFor()
   await englishOnly()
+  if (app.queue.caps.picker) await dialog.getByRole('button',{name:'Change',exact:true}).waitFor()
   await shot('english-settings',390,820)
   await click('Done')
   await normal()
@@ -52,6 +54,11 @@ export async function verifyEnglish({page,shot,button,click,visible,scratch,outp
   await visible('Paste paths')
   await englishOnly()
   await page.getByText('Paste paths',{exact:true}).click()
+  if (app.queue.caps.windows) {
+    await dialog.getByText(/Copy as path/).waitFor()
+    assert.match(await page.getByLabel('Local file paths').getAttribute('placeholder'),/D:\\Videos\\clip\.mkv/)
+    assert.doesNotMatch(await dialog.innerText(),/Finder/)
+  }
   await page.getByLabel('Local file paths').fill('https://example.org/movie.mkv')
   await click('Add paths')
   await dialog.getByRole('alert').waitFor()

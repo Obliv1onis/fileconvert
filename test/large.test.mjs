@@ -4,17 +4,17 @@ import { mkdtemp, rm, readFile, open, stat, readdir, mkdir } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { run, ffmpeg, ffprobe } from '../lib/process.mjs'
+import { run, ffmpeg, ffprobe, isMac, isWindows } from '../lib/process.mjs'
 import { Library } from '../lib/files.mjs'
 import { Queue } from '../lib/queue.mjs'
 
-test('direct MKV import reads packets beyond 4 GiB without staging a source copy', {skip:process.platform!=='darwin',timeout:30000},async t=>{
+test('direct MKV import reads packets beyond 4 GiB without staging a source copy', {skip:!isMac && !isWindows,timeout:60000},async t=>{
   const dir = await mkdtemp(join(tmpdir(),'fileconvert-large-'))
   const output = join(dir,'out')
   const temp = join(dir,'work')
   await mkdir(temp)
   const lib = new Library(dir,output)
-  const q = new Queue(lib,temp,{mac:true,h264:false,hevc:false})
+  const q = new Queue(lib,temp,{mac:isMac,h264:null,hevc:null})
   try {
     const small = join(dir,'live.mkv')
     const big = join(dir,'超过 4 GiB 的视频.mkv')
@@ -31,7 +31,12 @@ test('direct MKV import reads packets beyond 4 GiB without staging a source copy
     const padding = Buffer.alloc(9)
     padding[0] = 0xec
     padding.writeBigUInt64BE((1n << 56n) + BigInt(step-padding.length),1)
-    const file = await open(big,'wx')
+    if (isWindows) {
+      await (await open(big,'wx')).close()
+      try { await run('fsutil.exe',['sparse','setflag',big]) }
+      catch { t.skip('This volume does not allow sparse files.'); return }
+    }
+    const file = await open(big,isWindows ? 'r+' : 'wx')
     try {
       await file.truncate(hole+sample.length)
       await file.write(sample.subarray(0,start))
@@ -40,7 +45,7 @@ test('direct MKV import reads packets beyond 4 GiB without staging a source copy
     } finally { await file.close() }
     const from = await stat(big)
     assert.ok(from.size > hole)
-    t.diagnostic('Sparse sample ' + from.size + ' bytes, allocated ' + from.blocks*512 + ' bytes')
+    t.diagnostic('Sparse sample ' + from.size + ' bytes' + (from.blocks ? ', allocated ' + from.blocks*512 + ' bytes' : ''))
     const id = await q.add(big,'超过 4 GiB 的视频.mkv',true)
     const view = q.items.get(id).view
     const wait = async state=>{

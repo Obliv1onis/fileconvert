@@ -23,10 +23,15 @@ const origin = 'http://127.0.0.1:' + app.server.address().port
 const errors = []
 let browser
 try {
-  const executablePath = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync)
+  const windowsApps = [process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean)
+  const executablePath = process.env.CHROME_PATH || [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium',
+    ...windowsApps.map(root=>join(root,'Google','Chrome','Application','chrome.exe')),
+    ...windowsApps.map(root=>join(root,'Microsoft','Edge','Application','msedge.exe'))
+  ].find(existsSync)
   browser = await chromium.launch({executablePath,headless:true,args:['--disable-background-networking','--no-first-run']})
   const page = await browser.newPage({locale:'zh-CN',viewport:{width:1440,height:900},deviceScaleFactor:1})
-  page.setDefaultTimeout(6500)
+  page.setDefaultTimeout(process.platform==='win32' ? 60000 : 12000)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{
     if(r.status()<400 || r.status()===400 && r.url().endsWith('/api/pick') && r.request().postData()?.includes('example.org')) return

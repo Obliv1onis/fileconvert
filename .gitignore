@@ -1,4 +1,7 @@
 node_modules/
+/bin/
+Thumbs.db
+Desktop.ini
 public/app.js
 public/app.css
 public/inter.woff2

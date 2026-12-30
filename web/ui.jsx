@@ -27,6 +27,8 @@ export function clock(time) {
     .filter(n=>n!=null).map(n=>String(n).padStart(2,'0')).join(':')
 }
 export const upper = f => (f || '').toUpperCase()
+const encoders = {videotoolbox:'Apple VideoToolbox',nvenc:'NVIDIA NVENC',qsv:'Intel Quick Sync',amf:'AMD AMF'}
+export const encoderNames = caps => [...new Set([caps.h264,caps.hevc].map(driver=>encoders[driver]).filter(Boolean))].join(' / ')
 export const codecName = code => ({h264:'H.264', hevc:'HEVC',subrip:'SRT',mov_text:'MOV Text',pcm_s16le:'PCM',pcm_s24le:'PCM',pcm_s24be:'PCM'})[code] || upper(code)
 const audioLanguages = {
   eng:['English','英语'],zho:['Chinese','中文'],chi:['Chinese','中文'],jpn:['Japanese','日语'],

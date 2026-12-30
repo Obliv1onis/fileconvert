@@ -1,5 +1,6 @@
 import { createService } from './lib/http.mjs'
-import { run, isMac } from './lib/process.mjs'
+import { run, isMac, isWindows } from './lib/process.mjs'
+import { openExplorer } from './lib/windows.mjs'
 import { translate } from './shared/messages.mjs'
 
 const port = Number(process.env.PORT || 3781)
@@ -7,7 +8,8 @@ const origin = 'http://127.0.0.1:' + port
 const openBrowser = async () => {
   if (!process.argv.includes('--open')) return
   try {
-    await run(isMac ? '/usr/bin/open' : process.platform === 'win32' ? 'explorer.exe' : 'xdg-open',[origin])
+    if (isWindows) await openExplorer(origin)
+    else await run(isMac ? '/usr/bin/open' : 'xdg-open',[origin])
   } catch { console.log('Open ' + origin + ' in your browser.') }
 }
 async function start() {
@@ -39,7 +41,7 @@ async function start() {
     throw e
   }
   console.log('\n  FileConvert  ·  ' + origin + '\n  FFmpeg ' + app.queue.caps.version +
-    (app.queue.caps.h264 || app.queue.caps.hevc ? '  ·  VideoToolbox available' : '  ·  Software encoding') +
+    (app.queue.caps.h264 || app.queue.caps.hevc ? '  ·  Hardware encoding available' : '  ·  Software encoding') +
     '\n\n  Leave this terminal open. Press Ctrl+C to stop the server.\n')
   await openBrowser()
 }

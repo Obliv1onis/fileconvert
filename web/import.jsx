@@ -2,7 +2,7 @@ import { useLanguage } from './language.jsx'
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { ChevronDown, ChevronRight, FolderPlus, HardDrive, Plus, ClipboardList, Upload, ShieldCheck,
   Infinity, Files, Clapperboard, Music2, AudioLines, Image, ArrowRight, X, FolderOpen, Cpu, ArrowUpRight } from 'lucide-preact'
-import { apiKey, api, Spinner, Switch, sizeOf, upper } from './ui.jsx'
+import { apiKey, api, Spinner, Switch, sizeOf, upper, encoderNames } from './ui.jsx'
 import { input, extOf, groupOf } from '../shared/formats.mjs'
 
 const presets = [
@@ -26,7 +26,7 @@ async function* walk(entry) {
   }
 }
 
-export function useImport({notify, toQueue, enabled, mac, visible, modal, openPaths}) {
+export function useImport({notify, toQueue, enabled, caps, visible, modal, openPaths}) {
   const {t} = useLanguage()
   const fileRef = useRef(null)
   const folderRef = useRef(null)
@@ -115,7 +115,7 @@ export function useImport({notify, toQueue, enabled, mac, visible, modal, openPa
     element.click()
   }
   const native = async (kind,paths) => {
-    if (!mac && kind !== 'paths') return browse(intent,kind === 'folder')
+    if (!caps.picker && kind !== 'paths') return browse(intent,kind === 'folder')
     setLoading(true)
     try {
       const result = await api('pick',{kind,paths,to:intent?.to || '',from:intent?.from || ''})
@@ -170,12 +170,12 @@ export function useImport({notify, toQueue, enabled, mac, visible, modal, openPa
     <input ref={folderRef} type="file" multiple webkitdirectory="" hidden aria-label={t('选择文件夹')} onChange={e=>add(e.currentTarget.files)}/>
     {dragging && <div class="drag-cover"><div><Upload size={38}/><strong>{t('松开鼠标添加文件')}</strong></div></div>}
   </>
-  return {remove,clearIdle,inputs,pending,browse,native,openPaths,loading,intent,setIntent,mac,enabled}
+  return {remove,clearIdle,inputs,pending,browse,native,openPaths,loading,intent,setIntent,mac:caps.mac,windows:caps.windows,picker:caps.picker,enabled}
 }
 
 export function FilePicker({importer,small=false}) {
   const {t} = useLanguage()
-  const {browse,native,mac,loading,enabled} = importer
+  const {browse,native,picker,loading,enabled} = importer
   const [expanded,setExpanded] = useState(false)
   const ref = useRef()
   useEffect(()=>{
@@ -200,8 +200,8 @@ export function FilePicker({importer,small=false}) {
       <button type="button" class="picker-arrow" disabled={!enabled || loading} aria-label={t('更多添加方式')} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}><ChevronDown size={17} strokeWidth={2.4}/></button>
     </div>
     {expanded && <div class="picker-menu">
-      {mac && <button onClick={action(()=>native('files'))}><HardDrive size={19}/><span><b>{t('本机直读')}</b><small>{t('无需临时复制，适合大文件')}</small></span></button>}
-      <button onClick={action(()=>native('folder'))}><FolderPlus size={19}/><span><b>{t('添加文件夹')}</b><small>{t(mac ? '直接读取文件夹和子文件夹' : '包含所有子文件夹')}</small></span></button>
+      {picker && <button onClick={action(()=>native('files'))}><HardDrive size={19}/><span><b>{t('本机直读')}</b><small>{t('无需临时复制，适合大文件')}</small></span></button>}
+      <button onClick={action(()=>native('folder'))}><FolderPlus size={19}/><span><b>{t('添加文件夹')}</b><small>{t(picker ? '直接读取文件夹和子文件夹' : '包含所有子文件夹')}</small></span></button>
       <button onClick={action(importer.openPaths)}><ClipboardList size={19}/><span><b>{t('粘贴本机路径')}</b><small>{t('按路径直接读取文件或文件夹')}</small></span></button>
     </div>}
   </div>
@@ -209,7 +209,7 @@ export function FilePicker({importer,small=false}) {
 
 export function Home({importer,formats}) {
   const {t} = useLanguage()
-  const {browse,intent,setIntent,native,mac,loading} = importer
+  const {browse,intent,setIntent,native,picker,loading} = importer
   return <>
     <section class="intro">
       <h1>{t('文件格式转换器')}</h1>
@@ -229,7 +229,7 @@ export function Home({importer,formats}) {
       <p class="import-tip">{intent?.to ? t('转换为 {format}，可一次添加多个文件',{format:upper(intent.to)}) : t('支持视频、音频和图片，可批量添加')}</p>
       <FilePicker importer={importer}/>
       <button type="button" class="direct" title={t('读取本机原文件，不生成输入副本')} disabled={loading || !importer.enabled}
-        onClick={e=>{e.stopPropagation();if (mac) native('files'); else importer.openPaths()}}><HardDrive size={15}/>{t('大文件直读')}<ChevronRight size={13}/></button>
+        onClick={e=>{e.stopPropagation();if (picker) native('files'); else importer.openPaths()}}><HardDrive size={15}/>{t('大文件直读')}<ChevronRight size={13}/></button>
     </section>
     <section class="quick">
       <div class="section-head"><h2>{t('快捷转换')}</h2><button class="text-button more" onClick={formats}>{t('全部格式')}<ChevronRight size={16}/></button></div>
@@ -249,10 +249,10 @@ export function LocalBar({settings,caps,act,changeFolder}) {
   return <div class="local-bar">
     <div class="save-path"><FolderOpen size={17}/><span>{t('输出位置')}</span>
       <button class="path" title={t('打开 {path}',{path:settings?.folder || ''})} onClick={()=>act('reveal',{})}>{settings?.folder || t('读取中…')}</button>
-      {caps.mac && <button class="text-button" onClick={changeFolder}>{t('更改')}</button>}
+      {caps.picker && <button class="text-button" onClick={changeFolder}>{t('更改')}</button>}
     </div>
     {(caps.h264 || caps.hevc) ?
-      <div class="acceleration" title={t('需要重新编码时，优先使用 Apple VideoToolbox')}><Cpu size={17}/>{t('硬件加速')}
+      <div class="acceleration" title={t('需要重新编码时，优先使用 {encoder}',{encoder:encoderNames(caps)})}><Cpu size={17}/>{t('硬件加速')}
         <Switch value={!!settings?.acceleration} label={t('启用硬件加速')} onChange={acceleration=>act('settings',{acceleration})}/>
       </div> : settings?.free != null && <div class="acceleration"><HardDrive size={16}/>{t('可用空间 {size}',{size:sizeOf(settings.free)})}</div>}
   </div>

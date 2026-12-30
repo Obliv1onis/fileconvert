@@ -39,7 +39,7 @@ export function groupOf(ext, list = output) {
   return Object.keys(list).find(k => Array.isArray(list[k]) ? list[k].includes(ext) : Object.hasOwn(list[k],ext))
 }
 export function formatsFor(media, mac = true) {
-  if (media.type === 'image') return Object.keys(output.image).filter(k => mac || !['heic','bmp'].includes(k))
+  if (media.type === 'image') return Object.keys(output.image).filter(k => mac || k !== 'heic')
   const formats = media.type === 'video' ? [...Object.keys(output.video),'gif'] : []
   if (media.audios?.length) formats.push(...Object.keys(output.audio))
   return formats

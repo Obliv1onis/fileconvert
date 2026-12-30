@@ -89,7 +89,7 @@ function App() {
     setChoosing(false)
     if (result?.settings && !dialog) notify('输出文件夹已更新')
   }
-  const importer = useImport({notify,toQueue:()=>navigate('home'),enabled:online==='on' && !clearing,mac:!!caps.mac,visible:tab==='home',modal:!!dialog,openPaths:()=>modal({type:'paths'})})
+  const importer = useImport({notify,toQueue:()=>navigate('home'),enabled:online==='on' && !clearing,caps,visible:tab==='home',modal:!!dialog,openPaths:()=>modal({type:'paths'})})
   const count = jobs.length+importer.pending.length
   const active = jobs.filter(j=>['running','queued','saving'].includes(j.status)).length
   const clearCache = async () => {
@@ -175,7 +175,7 @@ function App() {
     events.onerror = ()=>setOnline('off')
     return ()=>{events.close();cancelAnimationFrame(frame);clearTimeout(libraryTimer)}
   },[])
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     document.title = (active ? '(' + t('{count} 个任务',{count:active}) + ') ' : '') + t('轻转') + ' · ' + t(tab==='history'?'转换记录':'本地文件转换器')
   },[active,tab,t])
 

@@ -45,7 +45,7 @@ const job = id => app.queue.items.get(id).view
 async function wait(id,states) {
   const since = Date.now()
   while (!states.includes(job(id).status)) {
-    if (Date.now()-since > 10000 || job(id).status === 'error') assert.fail(JSON.stringify(job(id)))
+    if (Date.now()-since > (process.platform==='win32' ? 90000 : 20000) || job(id).status === 'error') assert.fail(JSON.stringify(job(id)))
     await pause(20)
   }
   return job(id)

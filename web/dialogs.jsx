@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks'
 import { Cpu, HardDrive, FolderOpen, ShieldCheck, FileVideo, FileMusic, FileImage, SlidersHorizontal, Search,
   Check, Settings, Gauge, Download, CircleAlert, ArrowRight, X, Layers, Info, Power } from 'lucide-preact'
 import { input, output, labels, groupOf, configFor, describe, copyVideo, mp4Family, selectedSubs, switchable, qualityLabels, modes, audioMatches, directAudio, keepAudio, videoAudioPlan, channelName } from '../shared/formats.mjs'
-import { Modal, Switch, Segment, Select, IconButton, FileIcon, upper, sizeOf, trackName, codecName, clock } from './ui.jsx'
+import { Modal, Switch, Segment, Select, IconButton, FileIcon, upper, sizeOf, trackName, codecName, clock, encoderNames } from './ui.jsx'
 
 const icons = {video:FileVideo,audio:FileMusic,image:FileImage}
 const lossless = ['flac','wav','aiff']
@@ -26,7 +26,9 @@ export function PathsDialog({close,importer}) {
     <button class="button primary" disabled={!paths.trim() || importer.loading} onClick={submit}>{t(importer.loading?'正在读取':'直接添加')}</button>
   </>}>
     {importer.mac && <p>{t('在访达中选中文件或文件夹，按')} <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>C</kbd> {t('复制路径。')}</p>}
-    <textarea data-focus rows="5" spellcheck={false} value={paths} aria-label={t('本机文件路径')} placeholder={t('每行一条完整路径，例如 ~/Movies/录像.mkv')} onInput={e=>setPaths(e.currentTarget.value)}/>
+    {importer.windows && <p>{t('在文件资源管理器中选中文件或文件夹，按住 Shift 并单击鼠标右键，选择“复制为路径”。')}</p>}
+    <textarea data-focus rows="5" spellcheck={false} value={paths} aria-label={t('本机文件路径')}
+      placeholder={t(importer.windows ? '每行一条完整路径，例如 D:\\Videos\\录像.mkv' : '每行一条完整路径，例如 ~/Movies/录像.mkv')} onInput={e=>setPaths(e.currentTarget.value)}/>
     <p class="note">{t('直接读取原件，无需临时复制。添加文件夹会包含子文件夹中的媒体文件。')}</p>
     {error && <div role="alert" class="warning"><CircleAlert size={16}/>{engineMessage(t,error)}</div>}
   </Modal>
@@ -40,7 +42,7 @@ export function FormatDialog({allowed,current,select,close,mac,subtitle}) {
   const available = side === 'in' ? input : output
   const groups = Object.keys(available).map(type=>{
     const formats = (side === 'in' ? input[type] : Object.keys(output[type])).filter(f=>{
-      if (side === 'out' && !mac && ['bmp','heic'].includes(f)) return false
+      if (side === 'out' && !mac && f==='heic') return false
       if (allowed && !allowed.includes(f)) return false
       const searchTerm = query.toLowerCase().trim().replace(/^\./,'')
       return [f,labels[type],t(labels[type]),output[type][f],t(output[type][f])].join(' ').toLowerCase().includes(searchTerm)
@@ -177,13 +179,13 @@ export function SettingsDialog({settings,caps,act,changeFolder,close,shutdown}) 
       <div class="place-copy"><strong>{t('输出文件夹')}</strong><button title={t('在文件管理器打开')} onClick={()=>act('reveal',{})}>{settings.folder}</button>
         {settings.free!=null && <small>{t('可用空间 {size}',{size:sizeOf(settings.free)})}</small>}
       </div>
-      {caps.mac && <div class="place-controls">
+      {caps.picker && <div class="place-controls">
         <button class="button neutral small" onClick={changeFolder}>{t('更改')}</button>
         {!settings.defaultFolder && <button class="text-button" onClick={()=>act('settings',{resetOutput:true})}>{t('恢复默认')}</button>}
       </div>}
     </div>
     <p class="note">{t('遇到同名文件时自动添加序号，原文件不会被覆盖。')}</p>
-    <Row label={<><Cpu size={17}/>{t('硬件加速')}</>} hint={t(hw ? '优先使用 Apple VideoToolbox，失败后自动改用软件编码。' : '本机硬件编码不可用，将使用软件编码。')}>
+    <Row label={<><Cpu size={17}/>{t('硬件加速')}</>} hint={hw ? t('优先使用 {encoder}，失败后自动改用软件编码。',{encoder:encoderNames(caps)}) : t('本机硬件编码不可用，将使用软件编码。')}>
       <Switch label={t('硬件加速')} disabled={!hw} value={!!hw && settings.acceleration} onChange={acceleration=>act('settings',{acceleration})}/>
     </Row>
     <Row label={<><Gauge size={17}/>{t('同时转换')}</>} hint={t('其他文件自动排队。大体积视频建议 1–2 个。')}>
