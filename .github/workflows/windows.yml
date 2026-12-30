@@ -2,21 +2,36 @@ name: Windows compatibility
 
 on:
   workflow_dispatch:
+    inputs:
+      os:
+        description: Windows runner
+        type: choice
+        default: windows-2025
+        options: [windows-2025, windows-2022]
+      node:
+        description: Node.js version
+        type: choice
+        default: '24'
+        options: ['24', '26']
 
 permissions:
   contents: read
 
 jobs:
   windows:
-    runs-on: windows-2025
+    runs-on: ${{ inputs.os }}
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: FileConvert 测试
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          path: FileConvert 测试
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ inputs.node }}
           package-manager-cache: false
       - name: Install the portable Windows build of FFmpeg
         shell: pwsh

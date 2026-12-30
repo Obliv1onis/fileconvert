@@ -73,8 +73,14 @@ test('manual clear forgets all history and idle jobs, preserving saved downloads
   await writeFile(onlyInOutput,data)
   await writeFile(elsewhere,data)
   await writeFile(unrelated,data)
-  await symlink(onlyInOutput,link)
-  await symlink(output,folderLink,'dir')
+  let fileSymlink = true
+  try { await symlink(onlyInOutput,link) }
+  catch (error) {
+    if (process.platform!=='win32' || error.code!=='EPERM') throw error
+    fileSymlink = false
+    t.diagnostic('File symlinks require Windows Developer Mode. Testing directory junction protection.')
+  }
+  await symlink(output,folderLink,process.platform==='win32'?'junction':'dir')
   const orphan = join(abandoned,randomUUID()+'.mp4')
   const intermediate = join(app.temp,randomUUID()+'.jpg.decoded.png')
   await writeFile(orphan,'orphan')
@@ -96,7 +102,8 @@ test('manual clear forgets all history and idle jobs, preserving saved downloads
   for(const path of [orphan,thumb,intermediate,abandoned]) await assert.rejects(stat(path),{code:'ENOENT'})
   assert.deepEqual(await readFile(resultPath),expected)
   assert.deepEqual(await readFile(downloaded),expected)
-  for (const path of [source,elsewhere,unrelated,onlyInOutput,link]) assert.deepEqual(await readFile(path),data)
+  for (const path of [source,elsewhere,unrelated,onlyInOutput]) assert.deepEqual(await readFile(path),data)
+  if (fileSymlink) assert.deepEqual(await readFile(link),data)
   const reopened = new Library(base,output)
   assert.equal(reopened.list().total,0)
   assert.equal(reopened.settings.parallel,4)

@@ -187,6 +187,19 @@ test('hardware preference and software mode both output usable H.264, with repor
     await ff(['-i',path,'-f','null','-'])
   }
 })
+test('a missing video driver falls back to the CPU and keeps MKV audio',async t=>{
+  const unavailable = isMac ? 'nvenc' : 'videotoolbox'
+  const media = await inspect(mkv,null,signal)
+  const config = configFor(media,'mp4',{mode:'h264'})
+  const states = []
+  const path = join(dir,'fallback.mp4')
+  const strategy = await convert(mkv,path,media,config,{...caps,h264:unavailable},true,signal,patch=>states.push(patch))
+  assert.match(strategy,/软件编码/)
+  assert(states.some(s=>s.audioVerified))
+  const {streams} = await check(path)
+  assert.deepEqual(streams.filter(s=>s.codec_type==='audio').map(s=>s.codec_name),['aac','aac'])
+  assert.equal(streams[0].codec_name,'h264')
+})
 test('all video containers and animated GIF encode to readable output',async t => {
   const m = await inspect(mp4,null,signal)
   for (const f of [...Object.keys(output.video),'gif']) await t.test(f,async () => {
