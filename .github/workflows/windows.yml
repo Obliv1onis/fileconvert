@@ -7,7 +7,7 @@ on:
         description: Windows runner
         type: choice
         default: windows-2025
-        options: [windows-2025, windows-2022]
+        options: [windows-2025, windows-2022, windows-11-arm]
       node:
         description: Node.js version
         type: choice
@@ -44,10 +44,19 @@ jobs:
             throw 'Unexpected FFmpeg archive'
           }
           Expand-Archive -Path $zip -DestinationPath $unpack
-          New-Item -ItemType Directory -Path bin
-          Copy-Item "$unpack\ffmpeg-8.1.2-full_build\bin\ffmpeg.exe","$unpack\ffmpeg-8.1.2-full_build\bin\ffprobe.exe" -Destination bin
+          $tools = Join-Path $unpack 'ffmpeg-8.1.2-full_build\bin'
+          if ($env:RUNNER_ARCH -eq 'ARM64') {
+            # Windows 11 runs these x64 tools through emulation. Exercise PATH
+            # discovery as it would work after a normal WinGet installation.
+            $tools >> $env:GITHUB_PATH
+          } else {
+            New-Item -ItemType Directory -Path bin
+            Copy-Item "$tools\ffmpeg.exe","$tools\ffprobe.exe" -Destination bin
+          }
       - name: First run, second launch and shutdown
-        run: node tools/check-launcher.mjs
+        run: |
+          node -p "process.platform + ' / ' + process.arch + ' / ' + process.version"
+          node tools/check-launcher.mjs
       - name: Media, Windows paths, native dialogs and cache safety
         run: npm.cmd test
       - name: English and Chinese browser workflows
