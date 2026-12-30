@@ -210,8 +210,12 @@ function App() {
     modal({type:'settings'})
     try { setSettings(await api('settings')) } catch {}
   }
+  const restartHint = caps.windows ? '请双击“Start FileConvert.cmd”，网页会自动重连。'
+    : caps.mac ? '请双击“启动轻转.command”，网页会自动重连。' : '请在项目文件夹中运行 npm start，网页会自动重连。'
   const shutdown = () => confirm('退出本地引擎？',
-    t=>(count ? t('未完成的任务将停止，临时文件将清理。') : '') + t('原文件、已保存的结果和记录会保留。下次使用时请双击“启动轻转.command”。'),
+    t=>(count ? t('未完成的任务将停止，临时文件将清理。') : '') + t('原文件、已保存的结果和记录会保留。') +
+      t(caps.windows ? '下次使用时请双击“Start FileConvert.cmd”。'
+        : caps.mac ? '下次使用时请双击“启动轻转.command”。' : '下次使用时请在项目文件夹中运行 npm start。'),
     '退出引擎',async ()=>{
       if (await act('shutdown',{confirm:true})) {
         setExited(true)
@@ -226,7 +230,7 @@ function App() {
   return <>
     <Header {...{online,tab,navigate,dark,clearCache,clearing}} toggle={()=>setDark(!dark)} settings={openPrefs} n={active}/>
     <main class={tab==='history'?'workspace history-view':count?'workspace has-jobs':'workspace landing'}>
-      {online==='off' && <div role="alert" class="connection-error"><WifiOff size={17}/>{t(exited?'本地引擎已退出。':'无法连接本地引擎。')}{t('请双击“启动轻转.command”，网页会自动重连。')}</div>}
+      {online==='off' && <div role="alert" class="connection-error"><WifiOff size={17}/>{t(exited?'本地引擎已退出。':'无法连接本地引擎。')}{t(restartHint)}</div>}
       {tab==='history' ? <Records key={cacheVersion} {...{version,act,notify,confirm,preview}} goHome={()=>navigate('home')}/> : <>
         {count ? <Jobs key={cacheVersion} {...{jobs,importer,act,modal,confirm,notify,preview}} configs={overrides}/> :
           <Home importer={importer} formats={()=>modal({type:'format'})}/>}
