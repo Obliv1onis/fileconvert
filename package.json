@@ -1,0 +1,27 @@
+{
+  "name": "qingzhuan-local",
+  "version": "1.0.0",
+  "description": "Local batch conversion for video, audio and images, with a bilingual browser interface.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node server.mjs --open",
+    "dev": "node server.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:ui": "node tools/preview.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "esbuild": "0.28.2",
+    "lucide-preact": "1.96.0",
+    "preact": "11.3.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

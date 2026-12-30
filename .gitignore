@@ -1,0 +1,13 @@
+node_modules/
+public/app.js
+public/app.css
+public/inter.woff2
+.DS_Store
+.local/
+*.log
+coverage/
+.env
+.env.*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
