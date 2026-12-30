@@ -1,12 +1,12 @@
-# Qingzhuan
+# FileConvert
 
 [简体中文](./README.zh-CN.md)
 
-Qingzhuan (轻转) converts video, audio and images on your computer. You manage the queue in a browser. A local Node.js process runs FFmpeg and Sharp, so you can close the tab once a conversion is underway.
+FileConvert (轻转) converts video, audio and images on your computer. You manage the queue in a browser. A local Node.js process runs FFmpeg and Sharp, so you can close the tab once a conversion is underway.
 
 For an MKV with H.264 video and Dolby Digital 5.1 audio, the default MP4 preset copies the video, keeps the surround track and adds a stereo track for everyday playback.
 
-![Qingzhuan in English, showing the file picker and four conversion presets](docs/converter.png)
+![FileConvert in English, showing the file picker and four conversion presets](docs/converter.png)
 
 ## Run it locally
 
@@ -33,7 +33,7 @@ English is the default. Click **中文** in the top bar to switch to Chinese, or
 2. Pick an output format on each row, or use **Convert all to** for a batch. The sliders beside the format open the codec, resolution and audio settings.
 3. Click **Start conversion**. The folder icon next to a finished job shows the result on disk.
 
-By default, Qingzhuan saves each result in `~/Downloads/轻转`. On macOS, click **Change** next to **Save to** to choose a different folder. **Save as** downloads another copy. If a name is already taken, Qingzhuan adds a number to the new file.
+By default, FileConvert saves each result in `~/Downloads/轻转`. On macOS, click **Change** next to **Save to** to choose a different folder. **Save as** downloads another copy. If a name is already taken, FileConvert adds a number to the new file.
 
 ### MKV to MP4
 
@@ -64,7 +64,7 @@ Run the server on the computer that holds your files. It listens on `127.0.0.1` 
 To start without opening a browser, use `npm run dev`. For example, this starts the app on port 4080 with a separate data directory.
 
 ```sh
-PORT=4080 QZ_DATA_DIR="$HOME/.qingzhuan" npm run dev
+PORT=4080 QZ_DATA_DIR="$HOME/.fileconvert" npm run dev
 ```
 
 - `PORT` defaults to `3781`. If that port is busy, choose a free one.

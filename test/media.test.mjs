@@ -35,7 +35,7 @@ const transform = (src, m, format, options = {}, name = 'to') => {
   return convert(src,path,m,config,caps,true,signal,() => {}).then(strategy => ({path,strategy}))
 }
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(),'qingzhuan-media-'))
+  dir = await mkdtemp(join(tmpdir(),'fileconvert-media-'))
   caps = await capabilities()
   mkv = join(dir,'测试 “多音轨” & 100%.mkv')
   mp4 = join(dir,'sample.mp4')

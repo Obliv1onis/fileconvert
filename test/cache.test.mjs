@@ -12,7 +12,7 @@ import { createService } from '../lib/http.mjs'
 import { Library } from '../lib/files.mjs'
 
 async function setup(t) {
-  const base = await mkdtemp(join(tmpdir(),'qingzhuan-clean-'))
+  const base = await mkdtemp(join(tmpdir(),'fileconvert-clean-'))
   const output = join(base,'Downloads','轻转')
   await mkdir(output,{recursive:true})
   const app = await createService({base,defaultDir:output,caps:{mac:false}})

@@ -1,5 +1,5 @@
 {
-  "name": "qingzhuan-local",
+  "name": "fileconvert-local",
   "version": "1.0.0",
   "description": "Local batch conversion for video, audio and images, with a bilingual browser interface.",
   "private": true,

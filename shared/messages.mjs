@@ -2,15 +2,15 @@
 // Names, media metadata and file paths are inserted after translation.
 export const english = {
   // Navigation and engine controls
-  '轻转': 'Qingzhuan',
-  '轻转首页': 'Qingzhuan home',
+  '轻转': 'FileConvert',
+  '轻转首页': 'FileConvert home',
   '主导航': 'Main navigation',
   '格式转换': 'Convert',
   '转换记录': 'History',
   '本地文件转换器': 'Local file converter',
   '文件格式转换器': 'File converter',
   '服务只监听本机回环地址': 'The server only accepts connections from this computer.',
-  '请检查本地启动窗口': 'Check the terminal running Qingzhuan.',
+  '请检查本地启动窗口': 'Check the terminal running FileConvert.',
   '本地引擎就绪': 'Engine ready',
   '引擎已断开': 'Disconnected',
   '正在连接': 'Connecting…',
@@ -33,7 +33,7 @@ export const english = {
   '本地引擎暂未就绪。': 'The local engine is still starting.',
   '退出本地引擎？': 'Stop the local engine?',
   '未完成的任务将停止，临时文件将清理。': 'This stops unfinished jobs and clears temporary files. ',
-  '原文件、已保存的结果和记录会保留。下次使用时请双击“启动轻转.command”。': 'Your files and history will stay on disk. Run npm start to use Qingzhuan again.',
+  '原文件、已保存的结果和记录会保留。下次使用时请双击“启动轻转.command”。': 'Your files and history will stay on disk. Run npm start to use FileConvert again.',
   '本地引擎已退出。': 'The local engine has stopped. ',
   '无法连接本地引擎。': 'The local engine is offline. ',
   '请双击“启动轻转.command”，网页会自动重连。': 'Run npm start in the project folder. This page will reconnect automatically.',

@@ -1,5 +1,6 @@
 @media (max-width:1100px) {
   .header-inner,.workspace { width:calc(100% - 72px) }
+  .header-inner nav { margin-left:38px; gap:28px }
   .preset-grid { gap:12px }
   .preset { padding:18px 15px; gap:12px }
   .shortcut-icon { width:43px; height:43px }
@@ -13,7 +14,7 @@
   .header-tools .cache-button { padding-inline:6px }
   .header-tools .connection span { display:none }
   .header-inner,.workspace { width:calc(100% - 48px) }
-  .header-inner nav { margin-left:43px; gap:27px }
+  .header-inner nav { margin-left:34px; gap:24px }
   .preset-grid { gap:11px }
   .preset { padding-left:13px; padding-right:10px; gap:10px }
   .preset-body strong { gap:4px; font-size:14px }
@@ -57,12 +58,17 @@
   .record-toolbar .segments button { padding:0 16px }
   .record-toolbar .search-field { width:215px }
 }
+@media (max-width:770px) {
+  .header-inner nav button>svg { display:none }
+  .header-inner nav { margin-left:24px; gap:18px }
+  .header-tools { gap:4px }
+}
 @media (max-width:700px) {
   .header-tools .cache-button span { display:none }
   .header-tools .cache-button { width:34px; padding:0 }
   .header-tools .language-button svg { display:none }
   .header-inner .brand span { display:none }
-  .connection span,.header-inner nav button>svg { display:none }
+  .connection span { display:none }
   .tool-separator { margin-left:10px; margin-right:2px }
   .header-inner nav { gap:22px; margin-left:32px }
   .header-tools { gap:3px }

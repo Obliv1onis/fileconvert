@@ -12,7 +12,7 @@ import { Library } from '../lib/files.mjs'
 
 let app, dir, folder, source, body, url, key
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(),'qingzhuan-api-'))
+  dir = await mkdtemp(join(tmpdir(),'fileconvert-api-'))
   folder = join(dir,'output')
   source = join(dir,'手持拍摄.mkv')
   await run(ffmpeg,['-loglevel','error','-f','lavfi','-i','testsrc2=s=640x360:r=30:d=2',
@@ -51,7 +51,9 @@ async function wait(id,states) {
   return job(id)
 }
 test('local session, same-origin and untrusted requests',async () => {
-  assert.equal((await http('health')).status,200)
+  const health = await http('health')
+  assert.equal(health.status,200)
+  assert.deepEqual(await health.json(),{app:'fileconvert',ready:true})
   assert.equal((await http('history',{headers:{Origin:'https://example.org'}})).status,403)
   assert.equal((await http('settings',{method:'POST'})).status,403)
   assert.equal((await http('start',{method:'POST',body:'invalid',headers:{'x-qz-key':key}})).status,400)
@@ -162,7 +164,7 @@ test('folder batches are recursively imported and queued beyond a full history p
 })
 
 test('recovery clears only known interrupted partial outputs and keeps original media',async () => {
-  const p = join(folder,'.qingzhuan-' + randomUUID() + '.part.mp4')
+  const p = join(folder,'.fileconvert-' + randomUUID() + '.part.mp4')
   const safe = join(folder,'原文件.mp4')
   await writeFile(p,'unfinished')
   await writeFile(safe,'existing video')

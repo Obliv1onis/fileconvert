@@ -21,12 +21,19 @@ export async function verifyEnglish({page,shot,button,click,visible,scratch,outp
   await normal()
   await visible('Drop files here')
   await englishOnly()
-  for (const width of [300,320,365,375,390,420,430,540,541,700,701,820,821,900,950,1024]) {
+  for (const width of [300,320,365,375,390,420,430,540,541,700,701,770,771,820,821,900,950,951,1024,1101]) {
     await page.setViewportSize({width,height:820})
-    const {extra,gap} = await page.evaluate(()=>({
-      extra:document.documentElement.scrollWidth-innerWidth,
-      gap:document.querySelector('.header-tools').getBoundingClientRect().left-document.querySelector('nav').getBoundingClientRect().right
-    }))
+    const {extra,gap} = await page.evaluate(()=>{
+      // Measure the widest queue badge without creating thousands of real jobs.
+      const nav=document.querySelector('nav')
+      const badge=document.createElement('em')
+      badge.textContent='12345'
+      nav.querySelector('button').append(badge)
+      const gap=document.querySelector('.header-tools').getBoundingClientRect().left-nav.getBoundingClientRect().right
+      const extra=document.documentElement.scrollWidth-innerWidth
+      badge.remove()
+      return {extra,gap}
+    })
     assert(extra<=1 && gap>=8,'Header at '+width+'px, overflow '+extra+', gap '+gap)
   }
   await normal()

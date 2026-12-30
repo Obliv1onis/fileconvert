@@ -12,7 +12,7 @@ import { run, ffmpeg } from '../lib/process.mjs'
 import sharp from 'sharp'
 
 const onlyHome = process.argv.includes('--home')
-const scratch = await mkdtemp(join(tmpdir(),'qingzhuan-browser-'))
+const scratch = await mkdtemp(join(tmpdir(),'fileconvert-browser-'))
 const output = join(scratch,'output')
 const qa = '.local/qa'
 await mkdir(qa,{recursive:true,mode:0o700})
@@ -53,6 +53,8 @@ try {
   // A fresh profile starts in English even when the system locale is Chinese.
   await visible('Engine ready')
   assert.equal(await page.locator('html').getAttribute('lang'),'en')
+  assert.equal(await page.title(),'FileConvert · Local file converter')
+  assert.equal(await button('FileConvert home').innerText(),'FileConvert')
   await shot('home')
   await shot('laptop',1280,760)
   if (process.argv.includes('--readme')) {
@@ -69,6 +71,8 @@ try {
     await page.setViewportSize({width:1366,height:840})
     await click('中文')
     await visible('本地引擎就绪')
+    assert.equal(await page.title(),'轻转 · 本地文件转换器')
+    assert.equal(await button('轻转首页').innerText(),'轻转')
     await shot('chinese-home')
     await page.reload()
     await visible('本地引擎就绪')

@@ -14,10 +14,10 @@ async function start() {
   let running = false
   try {
     const res = await fetch(origin + '/api/health',{signal:AbortSignal.timeout(1200),redirect:'error'})
-    running = (await res.json()).app === 'qingzhuan'
+    running = (await res.json()).app === 'fileconvert'
   } catch {}
   if (running) {
-    console.log('Qingzhuan is already running at ' + origin)
+    console.log('FileConvert is already running at ' + origin)
     return openBrowser()
   }
   await import('./tools/build.mjs')
@@ -38,7 +38,7 @@ async function start() {
     await app.close()
     throw e
   }
-  console.log('\n  Qingzhuan  ·  ' + origin + '\n  FFmpeg ' + app.queue.caps.version +
+  console.log('\n  FileConvert  ·  ' + origin + '\n  FFmpeg ' + app.queue.caps.version +
     (app.queue.caps.h264 || app.queue.caps.hevc ? '  ·  VideoToolbox available' : '  ·  Software encoding') +
     '\n\n  Leave this terminal open. Press Ctrl+C to stop the server.\n')
   await openBrowser()

@@ -9,7 +9,7 @@ import { Library } from '../lib/files.mjs'
 import { Queue } from '../lib/queue.mjs'
 
 test('direct MKV import reads packets beyond 4 GiB without staging a source copy', {skip:process.platform!=='darwin',timeout:30000},async t=>{
-  const dir = await mkdtemp(join(tmpdir(),'qingzhuan-large-'))
+  const dir = await mkdtemp(join(tmpdir(),'fileconvert-large-'))
   const output = join(dir,'out')
   const temp = join(dir,'work')
   await mkdir(temp)

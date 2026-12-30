@@ -2,18 +2,18 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-qingzhuan_node_supported() {
+fileconvert_node_supported() {
   "$1" -e 'const [v,minor]=process.versions.node.split(".").map(Number); process.exit(v>22||v===22&&minor>=13 ? 0 : 1)' >/dev/null 2>&1
 }
-if ! qingzhuan_node_supported node; then
+if ! fileconvert_node_supported node; then
   for nodebin in "$HOME"/.nvm/versions/node/v*/bin/node(NOn); do
-    if qingzhuan_node_supported "$nodebin"; then
+    if fileconvert_node_supported "$nodebin"; then
       export PATH="$(dirname "$nodebin"):$PATH"
       break
     fi
   done
 fi
-if ! qingzhuan_node_supported node; then
+if ! fileconvert_node_supported node; then
   echo "Install Node.js 22.13 or later with brew install node."
   echo "请先安装 Node.js 22.13 或更新版本（brew install node）。"
   exit 1
